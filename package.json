@@ -1,0 +1,28 @@
+{
+  "name": "student-conference-platform",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Платформа студенческих конференций с встроенными LiveKit-видеокомнатами",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "check": "node --check src/server.js && node --check src/db.js && node --check src/sqlite-session-store.js && node --check public/app.js && node --check scripts/create-teacher.js && node --check scripts/check-config.js",
+    "check:config": "node scripts/check-config.js",
+    "create-teacher": "node scripts/create-teacher.js",
+    "check:lan": "powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/check-lan.ps1"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "multer": "^2.5.0",
+    "livekit-server-sdk": "^2.20.2"
+  }
+}
