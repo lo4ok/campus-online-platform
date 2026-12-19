@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142b3b">
+  <meta name="description" content="Платформа студенческих конференций: расписание, регистрация, доклады и онлайн-встречи.">
+  <title>Конференции | Университетская площадка</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=20261212-1">
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="На главную">
+      <span class="brand-mark">К</span>
+      <span><strong>Кампус</strong><small>Научные встречи</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Основная навигация">
+      <a href="#conferences">Конференции</a>
+      <a href="#proposal-section" id="nav-propose" hidden>Предложить событие</a>
+      <a href="#teacher-section" id="nav-teacher" hidden>Кабинет преподавателя</a>
+    </nav>
+    <div class="account-actions">
+      <span id="user-badge" class="user-badge" hidden></span>
+      <button id="auth-toggle" class="button button-quiet" type="button">Войти</button>
+      <button id="logout-button" class="button button-dark" type="button" hidden>Выйти</button>
+      <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" aria-label="Открыть меню">☰</button>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero page-shell">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> Пространство академического диалога</p>
+        <h1>Идеи встречаются.<br><em>Знания растут.</em></h1>
+        <p class="hero-description">Находите студенческие конференции, представляйте исследования и обсуждайте идеи с университетским сообществом.</p>
+        <div class="hero-actions">
+          <a class="button button-accent" href="#conferences">Смотреть конференции <span aria-hidden="true">↗</span></a>
+          <button class="button button-outline" id="hero-auth" type="button">Присоединиться</button>
+        </div>
+        <div class="hero-meta"><span class="meta-icon">✳</span> Онлайн и офлайн · Для студентов и преподавателей</div>
+      </div>
+      <div class="hero-art" aria-label="Иллюстрация академической конференции">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-panel art-panel-main">
+          <div class="art-panel-top"><span class="live-dot"></span> CAMPUS TALKS <span class="art-panel-date">LIVE</span></div>
+          <div class="art-screen"><div class="screen-person person-one"></div><div class="screen-person person-two"></div><div class="screen-person person-three"></div><div class="screen-caption">Обмен идеями<br><strong>без границ</strong></div></div>
+          <div class="art-panel-bottom"><span>● ● ●</span><span class="art-wave">〰 〰 〰</span></div>
+        </div>
+        <div class="floating-note note-top"><span>✦</span> Исследуй</div>
+        <div class="floating-note note-bottom"><strong>01</strong><span>Твоя идея<br>может стать событием</span></div>
+      </div>
+    </section>
+
+    <section id="auth-panel" class="auth-section page-shell" hidden>
+      <div class="section-heading compact-heading"><div><p class="eyebrow">Личный кабинет</p><h2>Вход на платформу</h2></div><button class="icon-button" id="auth-close" aria-label="Закрыть" type="button">×</button></div>
+      <div class="auth-grid">
+        <form id="login-form" class="panel-form">
+          <h3>Уже зарегистрированы?</h3>
+          <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="name@university.ru"></label>
+          <label>Пароль<input name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Ваш пароль"></label>
+          <button class="button button-dark button-wide" type="submit">Войти в аккаунт</button>
+        </form>
+        <form id="register-form" class="panel-form panel-form-tint">
+          <h3>Создать аккаунт</h3>
+          <label>ФИО<input name="name" required minlength="2" maxlength="120" autocomplete="name" placeholder="Имя Фамилия"></label>
+          <label>Email<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@university.ru"></label>
+          <label>Роль<select name="role" required><option value="guest">Гость</option><option value="student">Студент</option></select></label>
+          <label>Пароль<input name="password" type="password" required minlength="8" maxlength="100" autocomplete="new-password" placeholder="Не менее 8 символов"></label>
+          <button class="button button-accent button-wide" type="submit">Зарегистрироваться</button>
+          <p class="form-hint">Учётные записи преподавателей создаются администратором платформы.</p>
+        </form>
+      </div>
+    </section>
+
+    <section id="conferences" class="conference-section page-shell">
+      <div class="section-heading">
+        <div><p class="eyebrow">Календарь кампуса</p><h2>Открытые конференции</h2><p class="section-subtitle">Выберите событие, чтобы узнать подробности и присоединиться.</p></div>
+        <div class="catalog-tools"><span id="conference-count" class="count-label">Загружаем события…</span><select id="conference-filter" aria-label="Фильтр конференций"><option value="all">Все события</option><option value="upcoming">Предстоящие</option><option value="past">Прошедшие</option><option value="online">Онлайн</option><option value="offline">Офлайн</option></select></div>
+      </div>
+      <div id="conference-grid" class="conference-grid"><div class="loading-card">Загружаем список конференций…</div></div>
+    </section>
+
+    <section id="proposal-section" class="proposal-section page-shell" hidden>
+      <div class="proposal-intro"><p class="eyebrow">Открытая инициатива</p><h2>Есть идея для конференции?</h2><p>Студенты и гости могут предложить тему и рассказать, что понадобится для организации. Преподаватель проверит заявку, при необходимости внесёт правки, назначит дату и место и только после этого опубликует конференцию.</p></div>
+      <form id="proposal-form" class="wide-form">
+        <label>Тема конференции<input name="topic" required minlength="4" maxlength="200" placeholder="Например, Искусственный интеллект в образовании"></label>
+        <label>Краткое описание планируемого мероприятия<textarea name="description" required minlength="15" maxlength="3000" rows="4" placeholder="О чём будет конференция, кому она будет интересна?"></textarea></label>
+        <label>Что требуется от организаторов<textarea name="requirements" maxlength="3000" rows="3" placeholder="Аудитория, оборудование, трансляция, приглашённые эксперты…"></textarea></label>
+        <button class="button button-accent" type="submit">Отправить предложение <span>↗</span></button>
+      </form>
+    </section>
+
+    <section id="teacher-section" class="teacher-section page-shell" hidden>
+      <div class="section-heading"><div><p class="eyebrow">Управление платформой</p><h2>Кабинет преподавателя</h2><p class="section-subtitle">Проверяйте предложения, утверждайте докладчиков и редактируйте опубликованные конференции.</p></div><button id="refresh-teacher" class="button button-outline" type="button">Обновить данные ↻</button></div>
+      <div class="teacher-tabs" role="tablist"><button class="teacher-tab active" data-tab="proposals" type="button">Предложения <span id="proposal-badge">0</span></button><button class="teacher-tab" data-tab="speakers" type="button">Докладчики <span id="speaker-badge">0</span></button><button class="teacher-tab" data-tab="events" type="button">Конференции</button><button class="teacher-tab" data-tab="interests" type="button">Запросы гостей</button></div>
+      <div id="teacher-content" class="teacher-content"><div class="loading-card">Загружаем кабинет…</div></div>
+    </section>
+
+    <section class="bottom-callout page-shell"><div><p class="eyebrow">Сообщество исследователей</p><h2>У каждого открытия<br>есть своя аудитория.</h2></div><a href="#conferences" class="button button-accent">Найти своё событие <span>↗</span></a></section>
+  </main>
+
+  <footer class="footer"><div class="page-shell footer-inner"><a class="brand brand-footer" href="#home"><span class="brand-mark">К</span><span><strong>Кампус</strong><small>Научные встречи</small></span></a><p>Платформа студенческих конференций</p><span>© <span id="current-year"></span> Кампус</span></div></footer>
+
+  <div id="conference-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close icon-button" data-close-modal aria-label="Закрыть" type="button">×</button>
+      <div id="modal-content"></div>
+    </section>
+  </div>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
