@@ -1,17 +1,102 @@
-node_modules/
-.env
-/data/*.sqlite
-/data/*.sqlite-shm
-/data/*.sqlite-wal
-/uploads/*
-!/uploads/.gitkeep
-/logs/*
-!/logs/.gitkeep
-/tools/*
-!/tools/README.md
-.DS_Store
-Thumbs.db
+# ============================================================
+# Кампус — исключения для публичного Git-репозитория
+# ============================================================
 
+# Зависимости Node.js (устанавливаются командой npm ci)
+/node_modules/
+**/node_modules/
+
+# Локальные переменные окружения и секреты
+/.env
+/.env.*
+!/.env.example
+!/.env.*.example
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+
+# Локальные TLS-сертификаты, приватные ключи и хранилища сертификатов
 /certs/*
 !/certs/.gitkeep
+**/*.pem
+**/*.key
+**/*.crt
+**/*.cer
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
+
+# Локальная конфигурация Caddy (генерируется скриптом под конкретный компьютер/IP)
 /Caddyfile
+/Caddyfile.bak*
+
+# База данных, резервные копии SQLite и служебные файлы SQLite
+/data/*
+!/data/.gitkeep
+**/*.sqlite
+**/*.sqlite-*
+**/*.sqlite3
+**/*.sqlite3-*
+**/*.db
+**/*.db-*
+**/*.dump
+**/*.sql.bak
+
+# Загруженные пользователями доклады и другие вложения
+/uploads/*
+!/uploads/.gitkeep
+
+# Логи, PID-файлы и временные файлы запуска
+/logs/*
+!/logs/.gitkeep
+*.log
+*.pid
+*.tmp
+*.temp
+
+# Загружаемые исполняемые инструменты (LiveKit Server, Caddy, mkcert и т.п.)
+/tools/*
+!/tools/README.md
+!/tools/.gitkeep
+# Разрешить публикацию LiveKit Server
+!tools/
+!tools/livekit-server.exe
+!tools/README.md
+!tools/LICENSE-LiveKit.txt
+!tools/NOTICE-LiveKit
+
+# Результаты тестирования и сборки
+/coverage/
+/.nyc_output/
+/.cache/
+/dist/
+/build/
+
+# Файлы операционной системы
+.DS_Store
+.DS_Store?
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Настройки редакторов и IDE (могут содержать локальные пути)
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Резервные копии, временные и swap-файлы
+*.bak
+*.old
+*.orig
+*.rej
+*.swp
+*.swo
+*~
+
+# Git-метаданные вложенных репозиториев
+**/.git/
