@@ -1,0 +1,18 @@
+# Локальная конфигурация LiveKit для разработки на одном компьютере или в частной LAN.
+# Не используйте devkey/secret и эту конфигурацию для публичного сервера.
+port: 7880
+log_level: info
+
+rtc:
+  # TCP fallback для WebRTC
+  tcp_port: 7881
+  # Диапазон UDP-портов для аудио/видео. При необходимости расширьте диапазон.
+  port_range_start: 50000
+  port_range_end: 60000
+  # Для локальной сети не требуется определять внешний публичный IP.
+  use_external_ip: false
+  node_ip: YOUR_LAN_IP #сюда вставьте ваш ip
+  # node_ip is filled automatically by setup-lan-https.ps1 from LAN_IP.
+
+keys:
+  devkey: secret
