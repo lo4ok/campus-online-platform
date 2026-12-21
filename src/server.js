@@ -522,19 +522,54 @@ app.post('/api/teacher/proposals/:id/approve', requireAuth, requireRole('teacher
     organizer_requirements: req.body.organizer_requirements ?? proposal.requirements
   });
   if (errors.length) return res.status(400).json({ error: errors.join(' ') });
-  const createAndApprove = db.transaction(() => {
+  let conferenceId;
+
+db.exec('BEGIN IMMEDIATE');
+
+try {
     const conferenceResult = db.prepare(`
-      INSERT INTO conferences (topic, short_description, description, organizer_requirements,
-        event_type, event_date, place, address, meeting_url, order_text, status, created_by)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published', ?)
-    `).run(data.topic, data.short_description, data.description, data.organizer_requirements,
-      data.event_type, data.event_date, data.place, data.address, data.meeting_url, data.order_text, req.user.id);
-    const conferenceId = Number(conferenceResult.lastInsertRowid);
-    db.prepare("UPDATE proposals SET status = 'approved', published_conference_id = ?, updated_at = datetime('now') WHERE id = ?")
-      .run(conferenceId, proposalId);
-    return conferenceId;
-  });
-  const conferenceId = createAndApprove();
+        INSERT INTO conferences (
+            topic, short_description, description,
+            organizer_requirements, event_type, event_date,
+            place, address, meeting_url, order_text,
+            status, created_by
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published', ?)
+    `).run(
+        data.topic,
+        data.short_description,
+        data.description,
+        data.organizer_requirements,
+        data.event_type,
+        data.event_date,
+        data.place,
+        data.address,
+        data.meeting_url,
+        data.order_text,
+        req.user.id
+    );
+
+    conferenceId = Number(conferenceResult.lastInsertRowid);
+
+    db.prepare(`
+        UPDATE proposals
+        SET status = 'approved',
+            published_conference_id = ?,
+            updated_at = datetime('now')
+        WHERE id = ?
+    `).run(conferenceId, proposalId);
+
+    db.exec('COMMIT');
+
+} catch (error) {
+    try {
+        db.exec('ROLLBACK');
+    } catch (rollbackError) {
+        console.error('Ошибка отката:', rollbackError);
+    }
+
+    throw error;
+}
   res.status(201).json({ success: true, conference_id: conferenceId, message: 'Конференция утверждена и опубликована.' });
 });
 
